@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Летотюб</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --surface: #181818;
+      --chip-bg: #272727;
+      --chip-hover: #3f3f3f;
+      --chip-active: #f1f1f1;
+      --text: #f1f1f1;
+      --text-muted: #aaaaaa;
+      --border: rgba(255, 255, 255, 0.1);
+      --yt: #ff0000;
+      --vk: #0077ff;
+      --rt: #005b96;
+      --header-h: 52px;
+      --chips-h: 48px;
+      --bnav-h: 52px;
+      --sidebar-w: 224px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-top: var(--header-h);
+      padding-bottom: var(--bnav-h);
+      overflow-x: hidden;
+    }
+
+    /* ================= HEADER (1:1 КАК НА СКРИНШОТЕ) ================= */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-h);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px 0 14px;
+      z-index: 120;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    /* Контейнер логотипа в пропорциях кнопки Play со скрина (32x22) */
+    .logo-box {
+      width: 32px;
+      height: 22px;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    /* Поиск на ПК */
+    .desktop-search {
+      display: none;
+      flex: 1;
+      max-width: 560px;
+      margin: 0 24px;
+      height: 38px;
+      background: #121212;
+      border: 1px solid #303030;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .desktop-search:focus-within {
+      border-color: #3ea6ff;
+    }
+
+    .desktop-search input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 0 16px;
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+
+    .desktop-search button {
+      width: 58px;
+      background: #222222;
+      border: none;
+      border-left: 1px solid #303030;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Мобильный поиск */
+    .mobile-search-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-h);
+      background: var(--bg);
+      padding: 0 8px;
+      align-items: center;
+      gap: 6px;
+      z-index: 140;
+    }
+
+    .mobile-search-overlay.open {
+      display: flex;
+    }
+
+    .mobile-search-field {
+      flex: 1;
+      height: 36px;
+      background: #222222;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+    }
+
+    .mobile-search-field input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .icon-btn:active, .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .icon-btn svg {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+    }
+
+    .proxy-dot {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #2ba640;
+    }
+
+    .proxy-dot.off {
+      background: #ff4d4f;
+    }
+
+    /* ================= УВЕДОМЛЕНИЕ О НОВИНКАХ ПОДПИСОК ================= */
+    .new-banner {
+      display: none;
+      background: #182c40;
+      border-bottom: 1px solid rgba(62, 166, 255, 0.3);
+      padding: 9px 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .new-banner.show {
+      display: flex;
+    }
+
+    .banner-btn {
+      background: #3ea6ff;
+      color: #0f0f0f;
+      border: none;
+      padding: 5px 12px;
+      border-radius: 14px;
+      font-weight: 500;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* ================= ЧИПСЫ КАТЕГОРИЙ (КАК НА СКРИНЕ) ================= */
+    .chips-bar {
+      position: sticky;
+      top: var(--header-h);
+      z-index: 110;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .chips-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: none;
+      background: var(--chip-bg);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chip:hover {
+      background: var(--chip-hover);
+    }
+
+    .chip.active {
+      background: var(--chip-active);
+      color: #0f0f0f;
+    }
+
+    /* ================= ОСНОВНАЯ СЕТКА (1 КОЛОНКА НА ТЕЛЕФОНЕ В ПОЛНУЮ ШИРИНУ, КАК НА СКРИНЕ) ================= */
+    main {
+      width: 100%;
+      max-width: 1800px;
+      margin: 0 auto;
+    }
+
+    .feed-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      padding-top: 4px;
+    }
+
+    @media (min-width: 600px) {
+      .feed-grid {
+        padding: 12px 16px;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px 16px;
+      }
+    }
+
+    @media (min-width: 960px) {
+      body {
+        padding-left: var(--sidebar-w);
+        padding-bottom: 24px;
+      }
+      .desktop-search {
+        display: flex;
+      }
+      #mobileSearchBtn {
+        display: none;
+      }
+      .feed-grid {
+        padding: 16px 24px;
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 1380px) {
+      .feed-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    /* ================= КАРТОЧКА ВИДЕО (1:1 КАК НА СКРИНЕ) ================= */
+    .video-card {
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+    }
+
+    /* На телефоне превью от края до края без скругления (как на вашем скриншоте!) */
+    .thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #1c1c1c;
+      overflow: hidden;
+    }
+
+    @media (min-width: 600px) {
+      .thumb-wrap {
+        border-radius: 12px;
+      }
+    }
+
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Бейдж источника в левом верхнем углу */
+    .platform-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .platform-badge.youtube { background: var(--yt); }
+    .platform-badge.vk { background: var(--vk); }
+    .platform-badge.rutube { background: var(--rt); }
+
+    /* Плашка длительности в правом нижнем углу */
+    .duration-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.8);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 2px 6px;
+      border-radius: 4px;
+      line-height: 1.2;
+    }
+
+    /* Блок под превью: круглый аватар слева, справа 2 строки названия + 1 строка метаданных */
+    .info-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 12px 0 12px;
+    }
+
+    @media (min-width: 600px) {
+      .info-row {
+        padding: 12px 0 0 0;
+      }
+    }
+
+    .channel-ava {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #2b2b2b;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .channel-ava img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .text-col {
+      flex: 1;
+      min-width: 0;
+      padding-right: 4px;
+    }
+
+    .video-title {
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+
+    .video-sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted);
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ================= НИЖНЯЯ И БОКОВАЯ НАВИГАЦИЯ (КАК НА СКРИНЕ) ================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--bnav-h);
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 120;
+    }
+
+    .sidebar {
+      display: none;
+    }
+
+    .nav-tab {
+      background: none;
+      border: none;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 400;
+      cursor: pointer;
+      flex: 1;
+      height: 100%;
+      opacity: 0.7;
+    }
+
+    .nav-tab.active {
+      opacity: 1;
+      font-weight: 500;
+    }
+
+    .nav-tab svg {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+    }
+
+    @media (min-width: 960px) {
+      .bottom-nav {
+        display: none;
+      }
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: var(--header-h);
+        left: 0;
+        bottom: 0;
+        width: var(--sidebar-w);
+        background: var(--bg);
+        padding: 12px;
+        gap: 4px;
+        z-index: 105;
+      }
+      .sidebar .nav-tab {
+        flex: none;
+        height: 40px;
+        flex-direction: row;
+        justify-content: flex-start;
+        padding: 0 12px;
+        gap: 20px;
+        border-radius: 10px;
+        font-size: 14px;
+      }
+      .sidebar .nav-tab:hover {
+        background: rgba(255, 255, 255, 0.08);
+        opacity: 1;
+      }
+      .sidebar .nav-tab.active {
+        background: var(--chip-bg);
+        opacity: 1;
+        font-weight: 500;
+      }
+    }
+
+    /* ================= СКЕЛЕТОНЫ ЗАГРУЗКИ ================= */
+    .skel {
+      background: linear-gradient(90deg, #1b1b1b 25%, #292929 50%, #1b1b1b 75%);
+      background-size: 200% 100%;
+      animation: skelAnim 1.2s infinite linear;
+    }
+
+    @keyframes skelAnim {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ================= МОДАЛКИ (НАСТРОЙКИ И ПЛЕЕР) ================= */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 12px;
+    }
+
+    .modal-bg.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+    }
+
+    .modal-box.player {
+      max-width: 900px;
+      padding: 14px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #3f3f3f;
+      border-radius: 24px;
+      transition: 0.2s;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    input:checked + .slider { background: #3ea6ff; }
+    input:checked + .slider:before { transform: translateX(18px); }
+
+    .player-stage {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 10px 0 12px;
+    }
+
+    .player-stage video, .player-stage iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .pill-action {
+      background: var(--chip-bg);
+      color: var(--text);
+      border: none;
+      padding: 8px 16px;
+      border-radius: 18px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .pill-action.active {
+      background: #f1f1f1;
+      color: #0f0f0f;
+    }
+
+    /* Shorts */
+    .shorts-list {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 8px 12px;
+    }
+
+    .short-item {
+      width: 100%;
+      max-width: 380px;
+      aspect-ratio: 9 / 16;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      background: #1c1c1c;
+      cursor: pointer;
+    }
+
+    .short-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .short-caption {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(transparent 55%, rgba(0,0,0,0.9));
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #323232;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      z-index: 300;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ВЕРХНЯЯ ПАНЕЛЬ (ТОЧНО КАК НА СКРИНЕ: ЛОГО + "Летотюб" СЛЕВА, ШЕСТЕРЕНКА И ЛУПА СПРАВА) -->
+  <header>
+    <div class="brand" onclick="resetAll()">
+      <div class="logo-box">
+        <!-- Сюда автоматически подтянется ваш файл logo.png, который вы загрузите в папку public/ -->
+        <img
+          src="logo.png"
+          alt="Летотюб"
+          onerror="this.style.display='none'; document.getElementById('defaultPlayIcon').style.display='block';"
+        />
+        <svg id="defaultPlayIcon" style="display:none; width:32px; height:22px;" viewBox="0 0 32 22">
+          <defs>
+            <linearGradient id="summerSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1e90ff"/>
+              <stop offset="100%" stop-color="#87cefa"/>
+            </linearGradient>
+          </defs>
+          <rect width="32" height="22" rx="6" fill="url(#summerSky)"/>
+          <circle cx="22" cy="7" r="3" fill="#ffd43b"/>
+          <path d="M4 17 Q9 12 14 15 Q19 11 24 16 Q28 14 30 18 L30 22 L4 22 Z" fill="#ffffff" opacity="0.95"/>
+          <polygon points="13,6 13,16 21,11" fill="#ffffff"/>
+        </svg>
+      </div>
+      <span class="brand-title">Летотюб</span>
+    </div>
+
+    <!-- Поле поиска для широких экранов ПК -->
+    <form class="desktop-search" onsubmit="event.preventDefault(); searchVideos(document.getElementById('pcSearchInput').value);">
+      <input type="text" id="pcSearchInput" placeholder="Введите запрос" />
+      <button type="submit" aria-label="Поиск">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.87 20.17l-5.59-5.59C16.35 13.35 17 11.75 17 10c0-3.87-3.13-7-7-7s-7 3.13-7 7 3.13 7 7 7c1.75 0 3.35-.65 4.58-1.71l5.59 5.59.7-.71zM10 16c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z"/></svg>
+      </button>
+    </form>
+
+    <!-- Правые иконки: Шестеренка и Лупа -->
+    <div class="header-actions">
+      <button class="icon-btn" title="Настройки" onclick="document.getElementById('settingsModal').classList.add('open')">
+        <span class="proxy-dot" id="proxyDot"></span>
+        <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+      </button>
+      <button class="icon-btn" id="mobileSearchBtn" title="Поиск" onclick="openMobileSearch()">
+        <svg viewBox="0 0 24 24"><path d="M20.87 20.17l-5.59-5.59C16.35 13.35 17 11.75 17 10c0-3.87-3.13-7-7-7s-7 3.13-7 7 3.13 7 7 7c1.75 0 3.35-.65 4.58-1.71l5.59 5.59.7-.71zM10 16c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- МОБИЛЬНЫЙ ПОИСК -->
+  <div class="mobile-search-overlay" id="mobileSearchOverlay">
+    <button class="icon-btn" onclick="closeMobileSearch()">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+    </button>
+    <form class="mobile-search-field" onsubmit="event.preventDefault(); searchVideos(document.getElementById('mobSearchInput').value); closeMobileSearch();">
+      <input type="text" id="mobSearchInput" placeholder="Поиск в Летотюб" />
+    </form>
+  </div>
+
+  <!-- БАННЕР НОВИНОК ОТ ПОДПИСОК -->
+  <div class="new-banner" id="newBanner">
+    <span>У ваших подписок вышли новые видео!</span>
+    <div style="display:flex;gap:8px;">
+      <button class="banner-btn" onclick="setTab('you'); document.getElementById('newBanner').classList.remove('show');">Смотреть</button>
+      <button class="banner-btn" style="background:rgba(255,255,255,0.12);color:#fff;" onclick="document.getElementById('newBanner').classList.remove('show');">✕</button>
+    </div>
+  </div>
+
+  <!-- КАТЕГОРИИ (КАК НА СКРИНЕ: Все, Игры, Музыка, Юмор, Фильмы) -->
+  <div class="chips-bar" id="chipsBar">
+    <button class="chip active" onclick="selectCat(this, 'Все')">Все</button>
+    <button class="chip" onclick="selectCat(this, 'Игры')">Игры</button>
+    <button class="chip" onclick="selectCat(this, 'Музыка')">Музыка</button>
+    <button class="chip" onclick="selectCat(this, 'Юмор')">Юмор</button>
+    <button class="chip" onclick="selectCat(this, 'Фильмы')">Фильмы</button>
+  </div>
+
+  <!-- БОКОВАЯ ПАНЕЛЬ ДЛЯ ШИРОКИХ ЭКРАНОВ ПК -->
+  <aside class="sidebar">
+    <button class="nav-tab active" data-t="home" onclick="setTab('home')">
+      <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      <span>Главная</span>
+    </button>
+    <button class="nav-tab" data-t="shorts" onclick="setTab('shorts')">
+      <svg viewBox="0 0 24 24"><path d="M17.77 10.32l-1.2-.5L18 9.06c1.84-.96 2.53-3.23 1.56-5.06s-3.24-2.53-5.07-1.56L6 6.94c-1.29.68-2.07 2.04-2 3.49.07 1.42.93 2.67 2.22 3.25.03.01 1.2.5 1.2.5L6 14.93c-1.83.97-2.53 3.24-1.56 5.07.97 1.83 3.24 2.53 5.07 1.56l8.5-4.5c1.29-.68 2.06-2.04 1.99-3.49-.07-1.42-.94-2.68-2.23-3.25zM10 14.65v-5.3L15 12l-5 2.65z"/></svg>
+      <span>Shorts</span>
+    </button>
+    <button class="nav-tab" data-t="you" onclick="setTab('you')">
+      <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+      <span>Вы</span>
+    </button>
+  </aside>
+
+  <!-- ЛЕНТА ВИДЕО -->
+  <main id="feedContainer"></main>
+
+  <!-- НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ (КАК НА СКРИНЕ: Главная, Shorts, Вы) -->
+  <nav class="bottom-nav">
+    <button class="nav-tab active" data-t="home" onclick="setTab('home')">
+      <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      <span>Главная</span>
+    </button>
+    <button class="nav-tab" data-t="shorts" onclick="setTab('shorts')">
+      <svg viewBox="0 0 24 24"><path d="M17.77 10.32l-1.2-.5L18 9.06c1.84-.96 2.53-3.23 1.56-5.06s-3.24-2.53-5.07-1.56L6 6.94c-1.29.68-2.07 2.04-2 3.49.07 1.42.93 2.67 2.22 3.25.03.01 1.2.5 1.2.5L6 14.93c-1.83.97-2.53 3.24-1.56 5.07.97 1.83 3.24 2.53 5.07 1.56l8.5-4.5c1.29-.68 2.06-2.04 1.99-3.49-.07-1.42-.94-2.68-2.23-3.25zM10 14.65v-5.3L15 12l-5 2.65z"/></svg>
+      <span>Shorts</span>
+    </button>
+    <button class="nav-tab" data-t="you" onclick="setTab('you')">
+      <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+      <span>Вы</span>
+    </button>
+  </nav>
+
+  <!-- ОКНО НАСТРОЕК -->
+  <div class="modal-bg" id="settingsModal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <h3 style="font-size:18px;">Настройки Летотюб</h3>
+        <button class="icon-btn" onclick="document.getElementById('settingsModal').classList.remove('open')">✕</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div style="font-weight:500;font-size:14px;">Встроенный обход ограничений для YouTube</div>
+          <div id="proxyStatusText" style="font-size:12px;color:#4ade80;margin-top:2px;">Статус: Активен (туннелируется только YouTube)</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="proxySwitch" checked onchange="toggleProxy(this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div style="font-weight:500;font-size:14px;">YouTube</div>
+          <div style="font-size:12px;color:var(--text-muted);">Показывать видео с YouTube в ленте</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="ytSwitch" checked onchange="toggleSrc('youtube', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div style="font-weight:500;font-size:14px;">VK Видео</div>
+          <div style="font-size:12px;color:var(--text-muted);">Прямая загрузка роликов VK Видео</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="vkSwitch" checked onchange="toggleSrc('vk', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div style="font-weight:500;font-size:14px;">Rutube</div>
+          <div style="font-size:12px;color:var(--text-muted);">Прямая загрузка роликов Rutube</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="rtSwitch" checked onchange="toggleSrc('rutube', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row" style="border-bottom:none;">
+        <div>
+          <div style="font-weight:500;font-size:14px;">Подписки и лайки</div>
+          <div style="font-size:12px;color:var(--text-muted);">Локально в Летотюб или синхронизация</div>
+        </div>
+        <select id="subModeSelect" onchange="state.subMode=this.value;save();showToast('Режим сохранён');" style="background:#272727;color:#fff;border:1px solid #444;padding:6px 10px;border-radius:8px;font-size:13px;">
+          <option value="local">Внутри Летотюб</option>
+          <option value="sync">Синхронизация</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- ОКНО ПЛЕЕРА -->
+  <div class="modal-bg" id="playerModal" onclick="if(event.target===this)closePlayer()">
+    <div class="modal-box player" id="playerContent"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const state = JSON.parse(localStorage.getItem('letotube_exact_v1') || 'null') || {
+      sources: { youtube: true, vk: true, rutube: true },
+      ytProxy: true,
+      subMode: 'local',
+      subs: [],
+      likes: [],
+      cat: 'Все',
+      q: '',
+      tab: 'home'
+    };
+
+    let feedItems = [];
+
+    function save() {
+      localStorage.setItem('letotube_exact_v1', JSON.stringify(state));
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('proxySwitch').checked = state.ytProxy;
+      document.getElementById('ytSwitch').checked = state.sources.youtube;
+      document.getElementById('vkSwitch').checked = state.sources.vk;
+      document.getElementById('rtSwitch').checked = state.sources.rutube;
+      document.getElementById('subModeSelect').value = state.subMode;
+      updateProxyUI();
+      loadFeed();
+    });
+
+    function openMobileSearch() {
+      const ov = document.getElementById('mobileSearchOverlay');
+      ov.classList.add('open');
+      const inp = document.getElementById('mobSearchInput');
+      inp.value = state.q;
+      inp.focus();
+    }
+
+    function closeMobileSearch() {
+      document.getElementById('mobileSearchOverlay').classList.remove('open');
+    }
+
+    function searchVideos(q) {
+      state.q = q.trim();
+      document.getElementById('pcSearchInput').value = state.q;
+      document.getElementById('mobSearchInput').value = state.q;
+      loadFeed();
+    }
+
+    function resetAll() {
+      state.q = '';
+      state.cat = 'Все';
+      document.getElementById('pcSearchInput').value = '';
+      document.getElementById('mobSearchInput').value = '';
+      document.querySelectorAll('.chip').forEach((c, i) => c.classList.toggle('active', i === 0));
+      setTab('home');
+      loadFeed();
+    }
+
+    function selectCat(el, cat) {
+      state.cat = cat;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      loadFeed();
+    }
+
+    function setTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.t === tab));
+      document.getElementById('chipsBar').style.display = tab === 'you' ? 'none' : 'flex';
+      if (tab === 'you') renderProfile();
+      else renderFeed();
+    }
+
+    function toggleProxy(val) {
+      state.ytProxy = val;
+      save();
+      updateProxyUI();
+      renderFeed();
+    }
+
+    function updateProxyUI() {
+      const dot = document.getElementById('proxyDot');
+      const txt = document.getElementById('proxyStatusText');
+      if (state.ytProxy) {
+        dot.classList.remove('off');
+        txt.textContent = 'Статус: Активен (туннелируется только YouTube)';
+        txt.style.color = '#4ade80';
+      } else {
+        dot.classList.add('off');
+        txt.textContent = 'Статус: Отключен (прямое соединение)';
+        txt.style.color = '#ff7875';
+      }
+    }
+
+    function toggleSrc(p, val) {
+      state.sources[p] = val;
+      save();
+      renderFeed();
+    }
+
+    function showSkeletons() {
+      const box = document.getElementById('feedContainer');
+      box.innerHTML = `<div class="feed-grid">${Array(6).fill(`
+        <div class="video-card">
+          <div class="thumb-wrap skel"></div>
+          <div class="info-row">
+            <div class="channel-ava skel"></div>
+            <div class="text-col">
+              <div class="skel" style="height:14px;width:92%;border-radius:4px;margin-bottom:6px;"></div>
+              <div class="skel" style="height:12px;width:65%;border-radius:4px;"></div>
+            </div>
+          </div>
+        </div>
+      `).join('')}</div>`;
+    }
+
+    async function loadFeed() {
+      showSkeletons();
+      try {
+        const res = await fetch(`/api/feed?q=${encodeURIComponent(state.q)}&cat=${encodeURIComponent(state.cat)}`);
+        const data = await res.json();
+        feedItems = data.items || [];
+
+        if (state.subs.length > 0 && feedItems.some(v => state.subs.includes(v.channel))) {
+          document.getElementById('newBanner').classList.add('show');
+        }
+        renderFeed();
+      } catch (e) {
+        document.getElementById('feedContainer').innerHTML = `<p style="padding:32px;text-align:center;color:var(--text-muted);">Ошибка загрузки видео. Проверьте работу сервера.</p>`;
+      }
+    }
+
+    function renderFeed() {
+      const box = document.getElementById('feedContainer');
+      let list = feedItems.filter(v => state.sources[v.platform]);
+
+      list.sort((a, b) => (state.subs.includes(b.channel) ? 1 : 0) - (state.subs.includes(a.channel) ? 1 : 0));
+
+      if (!list.length) {
+        box.innerHTML = `<p style="padding:40px 16px;text-align:center;color:var(--text-muted);">Видео не найдены</p>`;
+        return;
+      }
+
+      if (state.tab === 'shorts') {
+        box.innerHTML = `<div class="shorts-list">${list.map(v => {
+          const img = v.platform === 'youtube' ? (state.ytProxy ? v.proxiedThumb : v.rawThumb) : v.thumb;
+          return `
+            <div class="short-item" onclick="openPlayer('${v.id}')">
+              <img src="${img}" alt="${v.title}" loading="lazy" />
+              <span class="platform-badge ${v.platform}">${v.platformLabel}</span>
+              <div class="short-caption">
+                <div style="font-weight:500;font-size:15px;margin-bottom:4px;">${v.title}</div>
+                <div style="font-size:12px;color:#ccc;">${v.channel} • ${v.views}</div>
+              </div>
+            </div>
+          `;
+        }).join('')}</div>`;
+        return;
+      }
+
+      box.innerHTML = `<div class="feed-grid">${list.map(v => {
+        const img = v.platform === 'youtube' ? (state.ytProxy ? v.proxiedThumb : v.rawThumb) : v.thumb;
+        const isSub = state.subs.includes(v.channel);
+        return `
+          <article class="video-card" onclick="openPlayer('${v.id}')">
+            <div class="thumb-wrap">
+              <img src="${img}" alt="${v.title}" loading="lazy" />
+              <span class="platform-badge ${v.platform}">${v.platformLabel}</span>
+              <span class="duration-badge">${v.duration}</span>
+            </div>
+            <div class="info-row">
+              <div class="channel-ava">${(v.channel || 'Л')[0].toUpperCase()}</div>
+              <div class="text-col">
+                <h3 class="video-title">${v.title}</h3>
+                <div class="video-sub">${v.channel}${isSub ? ' • Вы подписаны' : ''} • ${v.views}</div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('')}</div>`;
+    }
+
+    async function openPlayer(id) {
+      const v = feedItems.find(x => x.id === id);
+      if (!v) return;
+
+      const isSub = state.subs.includes(v.channel);
+      const isLiked = state.likes.includes(v.id);
+      const modal = document.getElementById('playerModal');
+      const content = document.getElementById('playerContent');
+
+      content.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="platform-badge ${v.platform}" style="position:static;">${v.platformLabel}</span>
+          <button class="icon-btn" onclick="closePlayer()">✕</button>
+        </div>
+        <div class="player-stage" id="playerStage">
+          <div style="display:flex;height:100%;align-items:center;justify-content:center;color:#aaa;font-size:14px;">Загрузка видео...</div>
+        </div>
+        <h3 style="font-size:16px;font-weight:500;line-height:1.35;margin-bottom:8px;">${v.title}</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <div style="font-weight:500;font-size:14px;">${v.channel}</div>
+            <div style="font-size:12px;color:var(--text-muted);">
+              ${v.platform === 'youtube'
+                ? (state.ytProxy ? 'Поток YouTube через встроенный обход' : 'Прямое соединение YouTube')
+                : 'Прямой поток ' + v.platformLabel}
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="pill-action ${isLiked ? 'active' : ''}" onclick="toggleLike('${v.id}', '${v.platformLabel}')">👍 ${isLiked ? 'Нравится' : 'Лайк'}</button>
+            <button class="pill-action ${isSub ? 'active' : ''}" onclick="toggleSub('${v.channel.replace(/'/g, "\'")}', '${v.id}', '${v.platformLabel}')">${isSub ? '✓ Подписаны' : 'Подписаться'}</button>
+          </div>
+        </div>
+      `;
+      modal.classList.add('open');
+
+      const stage = document.getElementById('playerStage');
+      if (v.platform === 'youtube') {
+        const res = await fetch(`/api/yt-stream?id=${v.rawId}`);
+        const stream = await res.json();
+        if (stream.error) {
+          stage.innerHTML = `<div style="padding:20px;text-align:center;color:#ff7875;">${stream.error}</div>`;
+        } else {
+          const src = state.ytProxy ? stream.proxiedUrl : stream.directUrl;
+          stage.innerHTML = `<video controls autoplay playsinline src="${src}"></video>`;
+        }
+      } else {
+        stage.innerHTML = `<iframe src="${v.embedUrl}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>`;
+      }
+    }
+
+    function closePlayer() {
+      document.getElementById('playerModal').classList.remove('open');
+      document.getElementById('playerContent').innerHTML = '';
+    }
+
+    function toggleSub(channel, vidId, label) {
+      const idx = state.subs.indexOf(channel);
+      if (idx === -1) {
+        state.subs.push(channel);
+        showToast(state.subMode === 'sync' ? `Подписка синхронизирована с ${label}` : 'Подписка сохранена в Летотюб');
+      } else {
+        state.subs.splice(idx, 1);
+        showToast('Подписка отменена');
+      }
+      save();
+      openPlayer(vidId);
+      renderFeed();
+    }
+
+    function toggleLike(vidId, label) {
+      const idx = state.likes.indexOf(vidId);
+      if (idx === -1) {
+        state.likes.push(vidId);
+        showToast(state.subMode === 'sync' ? `Лайк отправлен в ${label}` : 'Лайк сохранен в Летотюб');
+      } else {
+        state.likes.splice(idx, 1);
+        showToast('Лайк убран');
+      }
+      save();
+      openPlayer(vidId);
+    }
+
+    function renderProfile() {
+      const box = document.getElementById('feedContainer');
+      const liked = feedItems.filter(v => state.likes.includes(v.id));
+      box.innerHTML = `
+        <div style="padding:14px;">
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:20px;">
+            <h2 style="font-size:18px;font-weight:500;margin-bottom:6px;">Ваш профиль Летотюб</h2>
+            <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">
+              Режим: <strong>${state.subMode === 'local' ? 'Локально внутри Летотюб' : 'Синхронизация с сервисами'}</strong>
+            </p>
+            <div style="font-size:13px;font-weight:500;margin-bottom:8px;">Подписки (${state.subs.length}):</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              ${state.subs.length
+                ? state.subs.map(ch => `<span class="chip active" onclick="state.subs=state.subs.filter(x=>x!=='${ch.replace(/'/g, "\'")}');save();renderProfile();">${ch} ✕</span>`).join('')
+                : '<span style="font-size:13px;color:var(--text-muted);">Нет активных подписок</span>'}
+            </div>
+          </div>
+          <h3 style="font-size:16px;font-weight:500;margin-bottom:12px;">Понравившиеся (${liked.length})</h3>
+          <div class="feed-grid" style="padding:0;">
+            ${liked.map(v => {
+              const img = v.platform === 'youtube' ? (state.ytProxy ? v.proxiedThumb : v.rawThumb) : v.thumb;
+              return `
+                <article class="video-card" onclick="openPlayer('${v.id}')">
+                  <div class="thumb-wrap">
+                    <img src="${img}" alt="${v.title}" />
+                    <span class="platform-badge ${v.platform}">${v.platformLabel}</span>
+                  </div>
+                  <div class="info-row">
+                    <div class="video-title">${v.title}</div>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._t);
+      window._t = setTimeout(() => t.style.display = 'none', 2400);
+    }
+  </script>
+</body>
+</html>
