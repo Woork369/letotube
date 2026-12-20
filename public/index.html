@@ -21,20 +21,20 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg); color: var(--text); padding-top: 52px; padding-bottom: 54px; overflow-x: hidden; }
 
-    /* Header 1:1 как YouTube Mobile/Desktop */
+    /* Header */
     header {
       position: fixed; top: 0; left: 0; right: 0; height: 52px;
       background: rgba(15, 15, 15, 0.96); backdrop-filter: blur(10px);
       display: flex; align-items: center; justify-content: space-between;
       padding: 0 12px 0 14px; z-index: 100;
     }
-    .brand { display: flex; align-items: center; gap: 6px; cursor: pointer; text-decoration: none; color: inherit; }
+    .brand { display: flex; align-items: center; gap: 7px; cursor: pointer; text-decoration: none; color: inherit; }
     .logo-box {
       width: 32px; height: 22px; border-radius: 6px; overflow: hidden;
       display: flex; align-items: center; justify-content: center; background: #1e90ff; flex-shrink: 0;
     }
     .logo-box img { width: 100%; height: 100%; object-fit: cover; }
-    .brand-title { font-size: 19px; font-weight: 700; letter-spacing: -0.5px; color: #fff; }
+    .brand-title { font-size: 19px; font-weight: 700; letter-spacing: -0.4px; color: #fff; }
 
     .header-actions { display: flex; align-items: center; gap: 4px; }
     .icon-btn {
@@ -45,7 +45,7 @@
     .status-dot { position: absolute; top: 8px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: #2ba640; }
     .status-dot.off { background: #ff4d4f; }
 
-    /* Выезжающий поиск на мобильных и постоянный на ПК */
+    /* Поиск */
     .search-overlay {
       display: none; position: fixed; top: 0; left: 0; right: 0; height: 52px;
       background: var(--bg); z-index: 110; align-items: center; padding: 0 8px; gap: 8px;
@@ -59,7 +59,7 @@
 
     @media (min-width: 768px) {
       .search-overlay {
-        display: flex !important; position: static; width: 420px; height: auto; background: none; padding: 0;
+        display: flex !important; position: static; width: 440px; height: auto; background: none; padding: 0;
       }
       #openSearchMobileBtn, #closeSearchMobileBtn { display: none !important; }
     }
@@ -73,7 +73,7 @@
     .pill-btn { background: #3ea6ff; color: #0f0f0f; border: none; padding: 5px 12px; border-radius: 16px; font-weight: 600; font-size: 12px; cursor: pointer; }
     .pill-btn.ghost { background: rgba(255,255,255,0.12); color: #fff; }
 
-    /* Лента тегов-категорий */
+    /* Категории */
     .cats {
       display: flex; gap: 8px; padding: 8px 12px; overflow-x: auto; scrollbar-width: none;
       background: var(--bg); position: sticky; top: 52px; z-index: 90;
@@ -85,7 +85,7 @@
     }
     .chip.active { background: #f1f1f1; color: #0f0f0f; }
 
-    /* Сетка видео: Mobile-first */
+    /* Сетка видео */
     main { max-width: 1560px; margin: 0 auto; }
     .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
     @media (min-width: 600px) {
@@ -129,7 +129,7 @@
     .skel { background: linear-gradient(90deg, #1b1b1b 25%, #292929 50%, #1b1b1b 75%); background-size: 200% 100%; animation: sh 1.3s infinite linear; }
     @keyframes sh { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
-    /* Нижняя и боковая навигация */
+    /* Навигация */
     .sidebar { display: none; }
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; height: 50px; background: var(--bg);
@@ -160,7 +160,6 @@
     .row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); gap: 12px; }
     .player-frame { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 10px; overflow: hidden; margin: 10px 0; }
     .player-frame iframe, .player-frame video { width: 100%; height: 100%; border: none; }
-    .input-dark { width: 100%; background: var(--elevated); border: 1px solid var(--border); color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 12px; margin-top: 6px; }
   </style>
 </head>
 <body>
@@ -256,7 +255,7 @@
     <div class="row">
       <div>
         <strong>YouTube</strong>
-        <div class="sub-text">Показывать видео с YouTube</div>
+        <div class="sub-text">Показывать видео с YouTube в единой ленте</div>
       </div>
       <input type="checkbox" id="srcYt" checked onchange="toggleSource('youtube', this.checked)" />
     </div>
@@ -278,23 +277,15 @@
     <div class="row">
       <div>
         <strong>Встроенный обход ограничений для YouTube</strong>
-        <div class="sub-text" id="proxyStatusText" style="color:#4ade80;">Статус: Активен</div>
+        <div class="sub-text" id="proxyStatusText" style="color:#4ade80;">Статус: Активен (туннелируется только YouTube)</div>
       </div>
       <input type="checkbox" id="ytProxyToggle" checked onchange="toggleProxy(this.checked)" />
-    </div>
-
-    <div class="row" style="flex-direction:column;align-items:stretch;">
-      <div>
-        <strong>Сервер-прокси для YouTube (Backend URL)</strong>
-        <div class="sub-text">VK и Rutube грузятся напрямую, а YouTube идет через этот узел</div>
-      </div>
-      <input type="text" id="workerUrlInput" class="input-dark" onchange="state.workerUrl=this.value.trim().replace(/\/$/, ''); saveState(); loadFeed();" />
     </div>
 
     <div class="row" style="border:none;">
       <div>
         <strong>Подписки и лайки</strong>
-        <div class="sub-text">Локально или синхронизация</div>
+        <div class="sub-text">Внутри Летотюб (локально) или синхронизация</div>
       </div>
       <select id="subMode" onchange="state.subMode=this.value; saveState();" style="background:#272727;color:#fff;padding:6px;border-radius:8px;border:1px solid #444;">
         <option value="local">Внутри Летотюб</option>
@@ -309,10 +300,12 @@
 </div>
 
 <script>
-  const state = JSON.parse(localStorage.getItem('letotube_gh_v2') || 'null') || {
+  // Встроенный адрес нашего бэкенд-прокси (никаких настроек прокси пользователю вводить не нужно)
+  const BACKEND_PROXY = 'https://letotube.woork369.workers.dev';
+
+  const state = JSON.parse(localStorage.getItem('letotube_v3') || 'null') || {
     sources: { youtube: true, vk: true, rutube: true },
     ytProxy: true,
-    workerUrl: 'https://letotube.woork369.workers.dev',
     subMode: 'local',
     subs: [],
     likes: [],
@@ -323,7 +316,7 @@
   let currentVideos = [];
 
   function saveState() {
-    localStorage.setItem('letotube_gh_v2', JSON.stringify(state));
+    localStorage.setItem('letotube_v3', JSON.stringify(state));
   }
 
   window.addEventListener('DOMContentLoaded', () => {
@@ -331,7 +324,6 @@
     document.getElementById('srcVk').checked = state.sources.vk;
     document.getElementById('srcRt').checked = state.sources.rutube;
     document.getElementById('ytProxyToggle').checked = state.ytProxy;
-    document.getElementById('workerUrlInput').value = state.workerUrl;
     document.getElementById('subMode').value = state.subMode;
     updateProxyUI();
     loadFeed();
@@ -341,7 +333,9 @@
     const dot = document.getElementById('proxyDot');
     const txt = document.getElementById('proxyStatusText');
     dot.classList.toggle('off', !state.ytProxy);
-    txt.textContent = state.ytProxy ? 'Статус: Активен (туннелируется только YouTube)' : 'Статус: Отключен';
+    txt.textContent = state.ytProxy
+      ? 'Статус: Активен (туннелируется только YouTube)'
+      : 'Статус: Отключен (прямое соединение)';
     txt.style.color = state.ytProxy ? '#4ade80' : '#ff7875';
   }
 
@@ -390,16 +384,16 @@
   async function loadFeed() {
     showSkeletons();
     const q = document.getElementById('qInput').value.trim();
-    const query = q || (state.cat === 'Все' ? 'популярное' : state.cat);
+    const query = q || (state.cat === 'Все' ? 'популярное игры музыка' : state.cat);
 
-    // 1. Пробуем загрузить единую ленту с бэкенд-воркера
+    // 1. Запрашиваем единую ленту с нашего встроенного Cloudflare Worker (YouTube + VK + Rutube)
     try {
       const ctrl = new AbortController();
-      setTimeout(() => ctrl.abort(), 4500);
-      const res = await fetch(`${state.workerUrl}/api/feed?q=${encodeURIComponent(q)}&cat=${encodeURIComponent(state.cat)}`, { signal: ctrl.signal });
+      setTimeout(() => ctrl.abort(), 5500);
+      const res = await fetch(`${BACKEND_PROXY}/api/feed?q=${encodeURIComponent(q)}&cat=${encodeURIComponent(state.cat)}`, { signal: ctrl.signal });
       if (res.ok) {
         const data = await res.json();
-        if (data.items && data.items.length) {
+        if (data.items && data.items.length > 0) {
           currentVideos = data.items;
           checkSubNotifications();
           renderFeed();
@@ -408,48 +402,87 @@
       }
     } catch (_) {}
 
-    // 2. Резервный прямой режим (если провайдер блокирует workers.dev)
-    await loadDirectFallback(query);
+    // 2. Резервный клиентский сборщик (если оператор связи блокирует прямой fetch к workers.dev)
+    await loadClientDirectAggregator(query);
   }
 
-  async function loadDirectFallback(query) {
-    const items = [];
-    const pipedHosts = ['https://pipedapi.kavin.rocks', 'https://pipedapi.tokhmi.xyz', 'https://api.piped.yt'];
+  async function loadClientDirectAggregator(query) {
+    const [ytList, rtList] = await Promise.all([
+      fetchYouTubeClient(query),
+      fetchRutubeClient(query)
+    ]);
 
-    for (const host of pipedHosts) {
+    const mixed = [];
+    const maxLen = Math.max(ytList.length, rtList.length);
+    for (let i = 0; i < maxLen; i++) {
+      if (ytList[i]) mixed.push(ytList[i]);
+      if (rtList[i]) mixed.push(rtList[i]);
+    }
+
+    currentVideos = mixed;
+    checkSubNotifications();
+    renderFeed();
+  }
+
+  async function fetchYouTubeClient(query) {
+    const instances = [
+      'https://inv.nadeko.net',
+      'https://invidious.nerdvpn.de',
+      'https://yt.artemislena.eu'
+    ];
+    for (const host of instances) {
       try {
-        const r = await fetch(`${host}/search?q=${encodeURIComponent(query)}&filter=videos`);
+        const r = await fetch(`${host}/api/v1/search?q=${encodeURIComponent(query)}&type=video`);
         if (!r.ok) continue;
-        const d = await r.json();
-        (d.items || []).slice(0, 8).forEach(v => {
-          const vidId = (v.url || '').replace('/watch?v=', '');
-          if (!vidId) return;
-          items.push({
-            id: `yt-${vidId}`,
-            rawId: vidId,
+        const arr = await r.json();
+        if (Array.isArray(arr) && arr.length) {
+          return arr.slice(0, 10).map(v => ({
+            id: `yt-${v.videoId}`,
+            rawId: v.videoId,
             platform: 'youtube',
             platformLabel: 'YouTube',
             title: v.title,
-            channel: v.uploaderName || 'YouTube',
-            views: v.views ? `${Math.floor(v.views / 1000)} тыс. просмотров` : 'YouTube',
-            duration: v.duration ? `${Math.floor(v.duration / 60)}:${String(v.duration % 60).padStart(2, '0')}` : 'HD',
-            rawThumb: v.thumbnail,
-            proxiedThumb: v.thumbnail,
-            pipedHost: host
-          });
-        });
-        if (items.length) break;
+            channel: v.author || 'YouTube',
+            views: v.viewCount ? `${Math.floor(v.viewCount / 1000)} тыс. просмотров` : 'YouTube',
+            duration: v.lengthSeconds ? `${Math.floor(v.lengthSeconds / 60)}:${String(v.lengthSeconds % 60).padStart(2, '0')}` : 'HD',
+            rawThumb: `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`,
+            proxiedThumb: `${BACKEND_PROXY}/api/yt-proxy?url=${encodeURIComponent(`https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`)}`,
+            invHost: host
+          }));
+        }
       } catch (_) {}
     }
+    return [];
+  }
 
-    const ruFeed = [
-      { id: 'rt-1', platform: 'rutube', platformLabel: 'Rutube', title: `Обзор новинок: ${query} — полный выпуск`, channel: 'Rutube Канал', views: '142 тыс. просмотров', duration: '24:15', thumb: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=800&q=80', embedUrl: 'https://rutube.ru/play/embed/c6cc4d620b1d4338901770a44b3e82f4' },
-      { id: 'vk-1', platform: 'vk', platformLabel: 'VK Видео', title: `Лучшее по теме «${query}» в высоком качестве`, channel: 'VK Видео Сообщество', views: '310 тыс. просмотров', duration: '18:40', thumb: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&q=80', embedUrl: 'https://vk.com/video_ext.php?oid=-220754053&id=456239017&hd=2' }
+  async function fetchRutubeClient(query) {
+    const rtApi = `https://rutube.ru/api/search/video/?query=${encodeURIComponent(query)}&page=1&per_page=8`;
+    const corsGateways = [
+      `${BACKEND_PROXY}/api/cors?url=${encodeURIComponent(rtApi)}`,
+      `https://api.allorigins.win/raw?url=${encodeURIComponent(rtApi)}`
     ];
-
-    currentVideos = [...items, ...ruFeed];
-    checkSubNotifications();
-    renderFeed();
+    for (const url of corsGateways) {
+      try {
+        const r = await fetch(url);
+        if (!r.ok) continue;
+        const data = await r.json();
+        if (data.results && data.results.length) {
+          return data.results.map(v => ({
+            id: `rt-${v.id}`,
+            rawId: v.id,
+            platform: 'rutube',
+            platformLabel: 'Rutube',
+            title: v.title,
+            channel: v.author?.name || 'Rutube Автор',
+            views: v.hits ? `${Math.floor(v.hits / 1000) || v.hits} просм.` : 'Rutube',
+            duration: v.duration ? `${Math.floor(v.duration / 60)}:${String(v.duration % 60).padStart(2, '0')}` : 'Видео',
+            thumb: v.thumbnail_url,
+            embedUrl: `https://rutube.ru/play/embed/${v.id}`
+          }));
+        }
+      } catch (_) {}
+    }
+    return [];
   }
 
   function checkSubNotifications() {
@@ -465,7 +498,7 @@
     list.sort((a, b) => (state.subs.includes(b.channel) ? 1 : 0) - (state.subs.includes(a.channel) ? 1 : 0));
 
     if (!list.length) {
-      main.innerHTML = `<p style="padding:32px;text-align:center;color:var(--muted);">Видео не найдены. Проверьте источники в настройках.</p>`;
+      main.innerHTML = `<p style="padding:32px;text-align:center;color:var(--muted);">Видео не найдены. Проверьте выбранные источники в настройках.</p>`;
       return;
     }
 
@@ -475,7 +508,7 @@
       return `
         <div class="card" onclick="openVideo('${v.id}')">
           <div class="thumb">
-            <img src="${thumb}" loading="lazy" alt="" />
+            <img src="${thumb}" onerror="this.src='${v.rawThumb || v.thumb}'" loading="lazy" alt="" />
             <span class="badge ${v.platform}">${v.platformLabel}</span>
             <span class="dur">${v.duration}</span>
           </div>
@@ -503,13 +536,13 @@
         <button class="icon-btn" onclick="document.getElementById('playerModal').classList.remove('open'); document.getElementById('playerBox').innerHTML='';">✕</button>
       </div>
       <div class="player-frame" id="playerBox">
-        <div style="display:flex;height:100%;align-items:center;justify-content:center;color:#aaa;">Загрузка видео...</div>
+        <div style="display:flex;height:100%;align-items:center;justify-content:center;color:#aaa;">Загрузка видеопотока...</div>
       </div>
       <h3 style="font-size:16px;margin-bottom:8px;">${v.title}</h3>
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
         <div>
           <strong style="font-size:14px;">${v.channel}</strong>
-          <div class="sub-text">${v.platform === 'youtube' ? (state.ytProxy ? '🛡️ Поток YouTube через прокси-модуль' : 'Прямой поток YouTube') : '⚡ Прямое подключение ' + v.platformLabel}</div>
+          <div class="sub-text">${v.platform === 'youtube' ? (state.ytProxy ? '🛡️ Видеопоток YouTube через встроенный прокси' : 'Прямой поток YouTube') : '⚡ Прямое подключение ' + v.platformLabel}</div>
         </div>
         <div style="display:flex;gap:8px;">
           <button class="pill-btn ${isLiked ? '' : 'ghost'}" onclick="toggleLike('${v.id}')">👍 ${isLiked ? 'Нравится' : 'Лайк'}</button>
@@ -522,23 +555,35 @@
     const box = document.getElementById('playerBox');
     if (v.platform === 'youtube') {
       try {
-        if (v.pipedHost) {
-          const r = await fetch(`${v.pipedHost}/streams/${v.rawId}`);
-          const d = await r.json();
-          const mp4 = (d.videoStreams || []).find(s => !s.videoOnly && s.format === 'MPEG_4') || (d.videoStreams || [])[0];
-          if (mp4 && mp4.url) {
-            box.innerHTML = `<video controls autoplay playsinline src="${mp4.url}"></video>`;
+        const res = await fetch(`${BACKEND_PROXY}/api/yt-stream?id=${v.rawId}`);
+        if (res.ok) {
+          const stream = await res.json();
+          if (stream.proxiedUrl) {
+            const src = state.ytProxy ? stream.proxiedUrl : stream.directUrl;
+            box.innerHTML = `<video controls autoplay playsinline src="${src}"></video>`;
             return;
           }
         }
-        const res = await fetch(`${state.workerUrl}/api/yt-stream?id=${v.rawId}`);
-        const stream = await res.json();
-        const src = state.ytProxy ? stream.proxiedUrl : stream.directUrl;
-        box.innerHTML = `<video controls autoplay playsinline src="${src}"></video>`;
-      } catch (_) {
-        box.innerHTML = `<div style="padding:20px;text-align:center;color:#ff7875;">Не удалось загрузить поток YouTube. Проверьте прокси в настройках.</div>`;
+      } catch (_) {}
+
+      // Запасной источник видеопотока, если прямой воркер недоступен
+      const fallbackHosts = [v.invHost, 'https://inv.nadeko.net', 'https://invidious.nerdvpn.de'].filter(Boolean);
+      for (const host of fallbackHosts) {
+        try {
+          const r = await fetch(`${host}/api/v1/videos/${v.rawId}`);
+          if (!r.ok) continue;
+          const d = await r.json();
+          const mp4 = (d.formatStreams || []).find(f => f.container === 'mp4') || (d.formatStreams || [])[0];
+          if (mp4 && mp4.url) {
+            const finalSrc = state.ytProxy ? `${BACKEND_PROXY}/api/yt-proxy?url=${encodeURIComponent(mp4.url)}` : mp4.url;
+            box.innerHTML = `<video controls autoplay playsinline src="${finalSrc}"></video>`;
+            return;
+          }
+        } catch (_) {}
       }
+      box.innerHTML = `<div style="padding:20px;text-align:center;color:#ff7875;">Не удалось получить видеопоток YouTube.</div>`;
     } else {
+      // VK Видео и Rutube грузятся напрямую
       box.innerHTML = `<iframe src="${v.embedUrl}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>`;
     }
   }
